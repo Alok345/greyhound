@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greyhound — Book Bus Tickets</title>
+<style>
+  :root{
+    --gh-blue:#004b8d;
+    --gh-blue-dark:#003a6e;
+    --gh-blue-darker:#002b52;
+    --gh-grey:#53565a;
+    --gh-light:#f4f6f8;
+    --gh-amber:#ffd100;
+    --gh-amber-dark:#e6bd00;
+    --radius:8px;
+    --maxw:1180px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:#1a1a1a;background:#fff;line-height:1.5;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+
+  /* top bar */
+  .topbar{background:var(--gh-blue-darker);color:#cdd8e6;font-size:13px}
+  .topbar .wrap{display:flex;justify-content:flex-end;gap:22px;height:36px;align-items:center}
+  .topbar a:hover{color:#fff}
+
+  /* header */
+  header{background:var(--gh-blue);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  .nav{display:flex;align-items:center;height:68px;gap:34px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:.5px}
+  .brand svg{display:block}
+  .menu{display:flex;gap:26px;margin-left:8px;font-weight:600;font-size:15px}
+  .menu a{padding:6px 0;border-bottom:3px solid transparent}
+  .menu a:hover{border-color:var(--gh-amber)}
+  .nav-right{margin-left:auto;display:flex;gap:14px;align-items:center}
+  .btn{display:inline-block;border:none;cursor:pointer;font-weight:700;border-radius:999px;padding:11px 24px;font-size:15px}
+  .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
+  .btn-ghost:hover{border-color:#fff}
+  .btn-amber{background:var(--gh-amber);color:#002b52}
+  .btn-amber:hover{background:var(--gh-amber-dark)}
+  .hamburger{display:none;font-size:26px;background:none;border:none;color:#fff;cursor:pointer}
+
+  /* hero */
+  .hero{
+    position:relative;
+    background:
+      linear-gradient(115deg,rgba(0,43,82,.92) 0%,rgba(0,58,110,.82) 45%,rgba(0,75,141,.55) 100%),
+      #003a6e url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1600&q=80&auto=format&fit=crop') center/cover no-repeat;
+    color:#fff;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(900px 400px at 85% -10%,rgba(255,209,0,.18),transparent 60%);
+    pointer-events:none;
+  }
+  .hero .wrap{position:relative;padding:54px 20px 120px}
+  .hero h1{font-size:44px;line-height:1.1;margin:0 0 12px;font-weight:800;max-width:620px}
+  .hero p.sub{font-size:19px;max-width:560px;color:#dce6f2;margin:0 0 10px}
+
+  /* search widget */
+  .search{
+    background:#fff;color:#1a1a1a;border-radius:14px;
+    box-shadow:0 18px 50px rgba(0,0,0,.28);
+    padding:22px;margin-top:34px;max-width:980px;
+  }
+  .trip-type{display:flex;gap:10px;margin-bottom:16px}
+  .trip-type label{
+    display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;
+    padding:8px 16px;border:2px solid #e2e6ea;border-radius:999px;cursor:pointer;color:var(--gh-grey)
+  }
+  .trip-type input{accent-color:var(--gh-blue)}
+  .trip-type label.active{border-color:var(--gh-blue);color:var(--gh-blue);background:#eef4fa}
+  .fields{display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1fr .9fr;gap:12px;align-items:end}
+  .field{display:flex;flex-direction:column;gap:6px;position:relative}
+  .field label{font-size:12px;font-weight:700;color:var(--gh-grey);text-transform:uppercase;letter-spacing:.4px}
+  .field input,.field select{
+    padding:13px 14px;border:1.5px solid #d4d9de;border-radius:var(--radius);font-size:15px;width:100%;
+    background:#fff;color:#1a1a1a;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--gh-blue);box-shadow:0 0 0 3px rgba(0,75,141,.15)}
+  .swap{
+    position:absolute;right:-18px;bottom:11px;z-index:2;
+    width:34px;height:34px;border-radius:50%;background:var(--gh-blue);color:#fff;border:none;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)
+  }
+  @media(max-width:860px){.swap{display:none}}
+  .search .btn-find{
+    background:var(--gh-amber);color:#002b52;border:none;border-radius:var(--radius);
+    font-weight:800;font-size:16px;padding:14px;cursor:pointer;width:100%;height:49px;
+  }
+  .search .btn-find:hover{background:var(--gh-amber-dark)}
+  .contact-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+
+  /* trust strip */
+  .trust{background:var(--gh-light);margin-top:-70px;padding-top:96px;position:relative;z-index:1}
+  .trust .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding-bottom:48px}
+  .trust .card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+  .trust .card h3{margin:10px 0 6px;font-size:17px;color:var(--gh-blue)}
+  .trust .card p{margin:0;color:var(--gh-grey);font-size:14px}
+  .trust .ico{width:40px;height:40px;color:var(--gh-blue)}
+
+  /* destinations */
+  .section{padding:56px 0}
+  .section h2{font-size:30px;margin:0 0 6px;color:#102a43}
+  .section .lead{color:var(--gh-grey);margin:0 0 30px;font-size:16px}
+  .dest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .dest{border-radius:14px;overflow:hidden;position:relative;background:#e9eef3;
+    box-shadow:0 10px 26px rgba(16,42,67,.10);transition:transform .25s ease,box-shadow .25s ease;cursor:pointer}
+  .dest:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(16,42,67,.20)}
+  .dest .photo{position:relative;height:200px;overflow:hidden;background:linear-gradient(135deg,#2c5f8a,#1e4a6e)}
+  .dest .photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+  .dest:hover .photo img{transform:scale(1.07)}
+  .dest .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.55))}
+  .dest .badge{position:absolute;top:12px;left:12px;z-index:2;background:rgba(0,43,82,.85);
+    color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;display:flex;align-items:center;gap:5px}
+  .dest .badge svg{width:13px;height:13px}
+  .dest .name{position:absolute;bottom:12px;left:14px;z-index:2;color:#fff}
+  .dest .name h3{margin:0;font-size:22px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+  .dest .name small{font-size:13px;opacity:.9}
+  .dest .meta{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#fff}
+  .dest .meta .price{font-size:15px;color:var(--gh-grey)}
+  .dest .meta .price b{color:var(--gh-blue);font-size:20px}
+  .dest .meta .go{display:inline-flex;align-items:center;gap:6px;color:var(--gh-blue);font-weight:700;font-size:14px}
+
+  /* promo banner */
+  .promo{background:var(--gh-blue);color:#fff}
+  .promo .wrap{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:46px 20px;flex-wrap:wrap}
+  .promo h2{margin:0 0 8px;font-size:28px}
+  .promo p{margin:0;color:#dce6f2;max-width:520px}
+
+  /* footer */
+  footer{background:var(--gh-blue-darker);color:#b9c6d6;font-size:14px;padding:48px 0 28px}
+  .fcols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:30px}
+  footer h4{color:#fff;font-size:15px;margin:0 0 14px}
+  footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  footer a:hover{color:#fff}
+  .fbottom{border-top:1px solid rgba(255,255,255,.12);margin-top:34px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#8ea0b4}
+
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);
+    background:#0a7d3c;color:#fff;padding:14px 22px;border-radius:999px;font-weight:600;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s ease;z-index:200}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+  #toast.err{background:#c0392b}
+
+  @media(max-width:980px){
+    .trust .wrap{grid-template-columns:repeat(2,1fr)}
+    .dest-grid{grid-template-columns:repeat(2,1fr)}
+    .fcols{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:860px){
+    .menu,.nav-right .btn-ghost{display:none}
+    .hamburger{display:block;margin-left:auto}
+    .nav-right{margin-left:0}
+    .fields{grid-template-columns:1fr 1fr}
+    .hero h1{font-size:34px}
+  }
+  @media(max-width:560px){
+    .fields,.contact-row,.trust .wrap,.dest-grid,.fcols{grid-template-columns:1fr}
+    .hero .wrap{padding:36px 20px 110px}
+  }
+</style>
+</head>
+<body>
+
+<!-- top bar -->
+<div class="topbar">
+  <div class="wrap">
+    <a href="#">Help</a>
+    <a href="#">Track your bus</a>
+    <a href="#">Manage booking</a>
+    <a href="#">English ▾</a>
+  </div>
+</div>
+
+<!-- header -->
+<header>
+  <div class="wrap">
+    <div class="nav">
+      <a class="brand" href="#">
+        <svg width="46" height="30" viewBox="0 0 120 70" aria-hidden="true">
+          <path fill="#ffffff" d="M2 44c6-2 14-3 22-2 3-6 9-11 17-13 10-3 20-1 27 3l10-6c2-1 4 0 4 2 0 1-1 2-2 3l-7 5c4 5 6 9 10 9 6 0 12-4 16-9 2-2 5 0 4 3-3 9-12 17-23 17-7 0-12-3-15-8-5 4-12 7-20 7-3 5-8 9-14 10-2 0-3-2-2-4 2-2 4-4 5-7-6 0-12-1-17-4-3-2-2-6 1-6z"/>
+          <circle cx="86" cy="33" r="2.4" fill="#004b8d"/>
+        </svg>
+        GREYHOUND
+      </a>
+      <nav class="menu">
+        <a href="#search">Book</a>
+        <a href="#destinations">Destinations</a>
+        <a href="#why">Why Greyhound</a>
+        <a href="#">Deals</a>
+      </nav>
+      <div class="nav-right">
+        <a class="btn btn-ghost" href="#">Sign in</a>
+        <a class="btn btn-amber" href="#search">Book now</a>
+        <button class="hamburger" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- hero + search -->
+<section class="hero" id="search">
+  <div class="wrap">
+    <h1>Go anywhere. Save more.</h1>
+    <p class="sub">Book bus tickets to 2,300+ destinations. Comfortable seats, free Wi-Fi, and fares that fit your budget.</p>
+
+    <form class="search" id="bookingForm" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="08b737cf-ed23-4091-8eae-516fdca71731">
+      <input type="hidden" name="subject" value="New Greyhound booking enquiry">
+      <input type="hidden" name="from_name" value="Greyhound Landing Page">
+      <!-- honeypot -->
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
+
+      <div class="trip-type" id="tripType">
+        <label class="active"><input type="radio" name="trip_type" value="Round trip" checked> Round trip</label>
+        <label><input type="radio" name="trip_type" value="One way"> One way</label>
+      </div>
+
+      <div class="fields">
+        <div class="field">
+          <label for="from">From</label>
+          <input id="from" name="from" placeholder="Leaving from" required>
+          <button class="swap" type="button" id="swapBtn" title="Swap" aria-label="Swap origin and destination">⇄</button>
+        </div>
+        <div class="field">
+          <label for="to">To</label>
+          <input id="to" name="to" placeholder="Going to" required>
+        </div>
+        <div class="field">
+          <label for="depart">Depart</label>
+          <input id="depart" name="depart" type="date" required>
+        </div>
+        <div class="field" id="returnField">
+          <label for="return">Return</label>
+          <input id="return" name="return_date" type="date">
+        </div>
+        <div class="field">
+          <label for="passengers">Passengers</label>
+          <select id="passengers" name="passengers">
+            <option>1 Adult</option>
+            <option>2 Adults</option>
+            <option>3 Adults</option>
+            <option>4 Adults</option>
+            <option>Family (2+2)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="contact-row">
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" name="name" placeholder="Full name" required>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@email.com" required>
+        </div>
+      </div>
+
+      <!-- web3forms needs a message; we build it + keep a notes box -->
+      <textarea name="message" id="message" style="display:none"></textarea>
+      <div class="contact-row" style="grid-template-columns:3fr 1fr">
+        <div class="field">
+          <label for="notes">Notes (optional)</label>
+          <input id="notes" name="notes" placeholder="Seat preference, luggage, etc.">
+        </div>
+        <button class="btn-find" type="submit">Find tickets</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- trust strip -->
+<section class="trust" id="why">
+  <div class="wrap">
+    <div class="card">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7l-9-5z"/></svg>
+      <h3>Travel with confidence</h3>
+      <p>Trusted intercity travel with safety-first drivers and well-maintained coaches.</p>
+    </div>
+    <div class="card">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16M6 11V7a6 6 0 0 1 12 0v4M5 11h14v7H5z"/></svg>
+      <h3>Free Wi-Fi & power</h3>
+      <p>Stay connected the whole way with onboard Wi-Fi and power outlets at every seat.</p>
+    </div>
+    <div class="card">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <h3>Low fares, no surprises</h3>
+      <p>Transparent pricing. The price you see is the price you pay — no hidden fees.</p>
+    </div>
+    <div class="card">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <h3>2,300+ destinations</h3>
+      <p>One of the largest networks — reach cities and small towns across the country.</p>
+    </div>
+  </div>
+</section>
+
+<!-- destinations -->
+<section class="section wrap" id="destinations">
+  <h2>Popular destinations</h2>
+  <p class="lead">Top routes travellers are booking right now.</p>
+  <div class="dest-grid" id="destGrid"></div>
+</section>
+
+<!-- promo -->
+<section class="promo">
+  <div class="wrap">
+    <div>
+      <h2>Download the Greyhound app</h2>
+      <p>Book, track and manage your trips on the go. Get exclusive app-only deals and your tickets in one tap.</p>
+    </div>
+    <div style="display:flex;gap:12px">
+      <a class="btn btn-amber" href="#">App Store</a>
+      <a class="btn btn-ghost" href="#">Google Play</a>
+    </div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div>
+        <div class="brand" style="margin-bottom:12px">
+          <svg width="40" height="26" viewBox="0 0 120 70" aria-hidden="true"><path fill="#ffffff" d="M2 44c6-2 14-3 22-2 3-6 9-11 17-13 10-3 20-1 27 3l10-6c2-1 4 0 4 2 0 1-1 2-2 3l-7 5c4 5 6 9 10 9 6 0 12-4 16-9 2-2 5 0 4 3-3 9-12 17-23 17-7 0-12-3-15-8-5 4-12 7-20 7-3 5-8 9-14 10-2 0-3-2-2-4 2-2 4-4 5-7-6 0-12-1-17-4-3-2-2-6 1-6z"/></svg>
+          GREYHOUND
+        </div>
+        <p style="color:#8ea0b4;max-width:280px">Go anywhere with affordable intercity bus travel across the country.</p>
+      </div>
+      <div><h4>Company</h4><ul><li><a href="#">About us</a></li><li><a href="#">Careers</a></li><li><a href="#">Newsroom</a></li><li><a href="#">Sustainability</a></li></ul></div>
+      <div><h4>Support</h4><ul><li><a href="#">Help center</a></li><li><a href="#">Track your bus</a></li><li><a href="#">Manage booking</a></li><li><a href="#">Refunds</a></li></ul></div>
+      <div><h4>Travel</h4><ul><li><a href="#">Destinations</a></li><li><a href="#">Deals</a></li><li><a href="#">Bus stations</a></li><li><a href="#">Gift cards</a></li></ul></div>
+    </div>
+    <div class="fbottom">
+      <span>© 2026 Greyhound-style demo page · Built for testing</span>
+      <span>Privacy · Terms · Cookies</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+  // trip type toggle
+  const tripType = document.getElementById('tripType');
+  const returnField = document.getElementById('returnField');
+  const returnInput = document.getElementById('return');
+  tripType.addEventListener('change', function(e){
+    [...tripType.querySelectorAll('label')].forEach(l=>l.classList.remove('active'));
+    e.target.closest('label').classList.add('active');
+    const oneWay = e.target.value === 'One way';
+    returnField.style.visibility = oneWay ? 'hidden' : 'visible';
+    if(oneWay){ returnInput.value=''; }
+  });
+
+  // swap from/to
+  document.getElementById('swapBtn').addEventListener('click', function(){
+    const f=document.getElementById('from'), t=document.getElementById('to');
+    const tmp=f.value; f.value=t.value; t.value=tmp;
+  });
+
+  // default dates
+  (function(){
+    const d=new Date(); d.setDate(d.getDate()+1);
+    const r=new Date(); r.setDate(r.getDate()+4);
+    const fmt=x=>x.toISOString().slice(0,10);
+    document.getElementById('depart').value=fmt(d);
+    document.getElementById('return').value=fmt(r);
+  })();
+
+  // popular destinations (real photos, graceful fallback)
+  const DEST=[
+    {city:'New York',state:'NY',price:19,hrs:'4h 30m',rating:4.7,img:'1496442226666-8d4d0e62e6e9'},
+    {city:'Chicago',state:'IL',price:25,hrs:'6h 10m',rating:4.6,img:'1494522855154-9297ac14b55f'},
+    {city:'Los Angeles',state:'CA',price:29,hrs:'7h 45m',rating:4.8,img:'1515896769750-31548aa180ed'},
+    {city:'Denver',state:'CO',price:15,hrs:'5h 20m',rating:4.5,img:'1546156929-a4c0ac411f47'},
+    {city:'Atlanta',state:'GA',price:22,hrs:'5h 55m',rating:4.6,img:'1575917649705-5b59aaa12e6b'},
+    {city:'Miami',state:'FL',price:18,hrs:'8h 05m',rating:4.7,img:'1535498730771-e735b998cd64'}
+  ];
+  const star='<svg viewBox="0 0 24 24" fill="#ffd100"><path d="M12 2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 20.9 7.1 14l-5-4.8 6.9-.9z"/></svg>';
+  const arrow='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  document.getElementById('destGrid').innerHTML=DEST.map(d=>`
+    <div class="dest" data-city="${d.city}">
+      <div class="photo">
+        <span class="badge">${star}${d.rating}</span>
+        <img src="https://images.unsplash.com/photo-${d.img}?w=640&q=80&auto=format&fit=crop"
+             alt="${d.city}" loading="lazy"
+             onerror="this.style.display='none'">
+        <div class="name"><h3>${d.city}</h3><small>${d.state} · ${d.hrs} by bus</small></div>
+      </div>
+      <div class="meta">
+        <span class="price">from <b>$${d.price}</b></span>
+        <span class="go">Book now ${arrow}</span>
+      </div>
+    </div>`).join('');
+  // clicking a card prefills the search "To" field
+  document.getElementById('destGrid').addEventListener('click',e=>{
+    const card=e.target.closest('.dest'); if(!card)return;
+    document.getElementById('to').value=card.dataset.city;
+    document.getElementById('search').scrollIntoView({behavior:'smooth'});
+    document.getElementById('from').focus();
+  });
+
+  const toast=document.getElementById('toast');
+  function showToast(msg,isErr){
+    toast.textContent=msg; toast.classList.toggle('err',!!isErr); toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'),4200);
+  }
+
+  const form=document.getElementById('bookingForm');
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    // build a readable message so the email is useful
+    const g=n=>(form.elements[n]?.value||'').trim();
+    document.getElementById('message').value =
+      `New booking enquiry\n`+
+      `-----------------------------\n`+
+      `Trip type : ${g('trip_type')}\n`+
+      `From      : ${g('from')}\n`+
+      `To        : ${g('to')}\n`+
+      `Depart    : ${g('depart')}\n`+
+      `Return    : ${g('return_date')||'-'}\n`+
+      `Passengers: ${g('passengers')}\n`+
+      `Name      : ${g('name')}\n`+
+      `Email     : ${g('email')}\n`+
+      `Notes     : ${g('notes')||'-'}`;
+
+    const btn=form.querySelector('.btn-find');
+    const old=btn.textContent; btn.textContent='Sending…'; btn.disabled=true;
+
+    try{
+      const res=await fetch(form.action,{
+        method:'POST',
+        headers:{'Accept':'application/json'},
+        body:new FormData(form)
+      });
+      const data=await res.json();
+      if(data.success){
+        showToast('✓ Booking enquiry sent to your email!');
+        form.reset();
+        // restore trip type default
+        [...tripType.querySelectorAll('label')].forEach((l,i)=>l.classList.toggle('active',i===0));
+        returnField.style.visibility='visible';
+      }else{
+        showToast(data.message||'Something went wrong. Try again.',true);
+      }
+    }catch(err){
+      showToast('Network error. Please try again.',true);
+    }finally{
+      btn.textContent=old; btn.disabled=false;
+    }
+  });
+</script>
+</body>
+</html>
