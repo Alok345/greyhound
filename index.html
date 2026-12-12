@@ -1,465 +1,467 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Greyhound — Book Bus Tickets</title>
-<style>
-  :root{
-    --gh-blue:#004b8d;
-    --gh-blue-dark:#003a6e;
-    --gh-blue-darker:#002b52;
-    --gh-grey:#53565a;
-    --gh-light:#f4f6f8;
-    --gh-amber:#ffd100;
-    --gh-amber-dark:#e6bd00;
-    --radius:8px;
-    --maxw:1180px;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    color:#1a1a1a;background:#fff;line-height:1.5;
-  }
-  a{color:inherit;text-decoration:none}
-  img{max-width:100%}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
-
-  /* top bar */
-  .topbar{background:var(--gh-blue-darker);color:#cdd8e6;font-size:13px}
-  .topbar .wrap{display:flex;justify-content:flex-end;gap:22px;height:36px;align-items:center}
-  .topbar a:hover{color:#fff}
-
-  /* header */
-  header{background:var(--gh-blue);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 6px rgba(0,0,0,.18)}
-  .nav{display:flex;align-items:center;height:68px;gap:34px}
-  .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:.5px}
-  .brand svg{display:block}
-  .menu{display:flex;gap:26px;margin-left:8px;font-weight:600;font-size:15px}
-  .menu a{padding:6px 0;border-bottom:3px solid transparent}
-  .menu a:hover{border-color:var(--gh-amber)}
-  .nav-right{margin-left:auto;display:flex;gap:14px;align-items:center}
-  .btn{display:inline-block;border:none;cursor:pointer;font-weight:700;border-radius:999px;padding:11px 24px;font-size:15px}
-  .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6)}
-  .btn-ghost:hover{border-color:#fff}
-  .btn-amber{background:var(--gh-amber);color:#002b52}
-  .btn-amber:hover{background:var(--gh-amber-dark)}
-  .hamburger{display:none;font-size:26px;background:none;border:none;color:#fff;cursor:pointer}
-
-  /* hero */
-  .hero{
-    position:relative;
-    background:
-      linear-gradient(115deg,rgba(0,43,82,.92) 0%,rgba(0,58,110,.82) 45%,rgba(0,75,141,.55) 100%),
-      #003a6e url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1600&q=80&auto=format&fit=crop') center/cover no-repeat;
-    color:#fff;overflow:hidden;
-  }
-  .hero::after{
-    content:"";position:absolute;inset:0;
-    background:radial-gradient(900px 400px at 85% -10%,rgba(255,209,0,.18),transparent 60%);
-    pointer-events:none;
-  }
-  .hero .wrap{position:relative;padding:54px 20px 120px}
-  .hero h1{font-size:44px;line-height:1.1;margin:0 0 12px;font-weight:800;max-width:620px}
-  .hero p.sub{font-size:19px;max-width:560px;color:#dce6f2;margin:0 0 10px}
-
-  /* search widget */
-  .search{
-    background:#fff;color:#1a1a1a;border-radius:14px;
-    box-shadow:0 18px 50px rgba(0,0,0,.28);
-    padding:22px;margin-top:34px;max-width:980px;
-  }
-  .trip-type{display:flex;gap:10px;margin-bottom:16px}
-  .trip-type label{
-    display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;
-    padding:8px 16px;border:2px solid #e2e6ea;border-radius:999px;cursor:pointer;color:var(--gh-grey)
-  }
-  .trip-type input{accent-color:var(--gh-blue)}
-  .trip-type label.active{border-color:var(--gh-blue);color:var(--gh-blue);background:#eef4fa}
-  .fields{display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1fr .9fr;gap:12px;align-items:end}
-  .field{display:flex;flex-direction:column;gap:6px;position:relative}
-  .field label{font-size:12px;font-weight:700;color:var(--gh-grey);text-transform:uppercase;letter-spacing:.4px}
-  .field input,.field select{
-    padding:13px 14px;border:1.5px solid #d4d9de;border-radius:var(--radius);font-size:15px;width:100%;
-    background:#fff;color:#1a1a1a;
-  }
-  .field input:focus,.field select:focus{outline:none;border-color:var(--gh-blue);box-shadow:0 0 0 3px rgba(0,75,141,.15)}
-  .swap{
-    position:absolute;right:-18px;bottom:11px;z-index:2;
-    width:34px;height:34px;border-radius:50%;background:var(--gh-blue);color:#fff;border:none;
-    cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.2)
-  }
-  @media(max-width:860px){.swap{display:none}}
-  .search .btn-find{
-    background:var(--gh-amber);color:#002b52;border:none;border-radius:var(--radius);
-    font-weight:800;font-size:16px;padding:14px;cursor:pointer;width:100%;height:49px;
-  }
-  .search .btn-find:hover{background:var(--gh-amber-dark)}
-  .contact-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-
-  /* trust strip */
-  .trust{background:var(--gh-light);margin-top:-70px;padding-top:96px;position:relative;z-index:1}
-  .trust .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;padding-bottom:48px}
-  .trust .card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
-  .trust .card h3{margin:10px 0 6px;font-size:17px;color:var(--gh-blue)}
-  .trust .card p{margin:0;color:var(--gh-grey);font-size:14px}
-  .trust .ico{width:40px;height:40px;color:var(--gh-blue)}
-
-  /* destinations */
-  .section{padding:56px 0}
-  .section h2{font-size:30px;margin:0 0 6px;color:#102a43}
-  .section .lead{color:var(--gh-grey);margin:0 0 30px;font-size:16px}
-  .dest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-  .dest{border-radius:14px;overflow:hidden;position:relative;background:#e9eef3;
-    box-shadow:0 10px 26px rgba(16,42,67,.10);transition:transform .25s ease,box-shadow .25s ease;cursor:pointer}
-  .dest:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(16,42,67,.20)}
-  .dest .photo{position:relative;height:200px;overflow:hidden;background:linear-gradient(135deg,#2c5f8a,#1e4a6e)}
-  .dest .photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
-  .dest:hover .photo img{transform:scale(1.07)}
-  .dest .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.55))}
-  .dest .badge{position:absolute;top:12px;left:12px;z-index:2;background:rgba(0,43,82,.85);
-    color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;display:flex;align-items:center;gap:5px}
-  .dest .badge svg{width:13px;height:13px}
-  .dest .name{position:absolute;bottom:12px;left:14px;z-index:2;color:#fff}
-  .dest .name h3{margin:0;font-size:22px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.4)}
-  .dest .name small{font-size:13px;opacity:.9}
-  .dest .meta{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#fff}
-  .dest .meta .price{font-size:15px;color:var(--gh-grey)}
-  .dest .meta .price b{color:var(--gh-blue);font-size:20px}
-  .dest .meta .go{display:inline-flex;align-items:center;gap:6px;color:var(--gh-blue);font-weight:700;font-size:14px}
-
-  /* promo banner */
-  .promo{background:var(--gh-blue);color:#fff}
-  .promo .wrap{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:46px 20px;flex-wrap:wrap}
-  .promo h2{margin:0 0 8px;font-size:28px}
-  .promo p{margin:0;color:#dce6f2;max-width:520px}
-
-  /* footer */
-  footer{background:var(--gh-blue-darker);color:#b9c6d6;font-size:14px;padding:48px 0 28px}
-  .fcols{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:30px}
-  footer h4{color:#fff;font-size:15px;margin:0 0 14px}
-  footer ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-  footer a:hover{color:#fff}
-  .fbottom{border-top:1px solid rgba(255,255,255,.12);margin-top:34px;padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:#8ea0b4}
-
-  /* toast */
-  #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(120px);
-    background:#0a7d3c;color:#fff;padding:14px 22px;border-radius:999px;font-weight:600;
-    box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s ease;z-index:200}
-  #toast.show{transform:translateX(-50%) translateY(0)}
-  #toast.err{background:#c0392b}
-
-  @media(max-width:980px){
-    .trust .wrap{grid-template-columns:repeat(2,1fr)}
-    .dest-grid{grid-template-columns:repeat(2,1fr)}
-    .fcols{grid-template-columns:1fr 1fr}
-  }
-  @media(max-width:860px){
-    .menu,.nav-right .btn-ghost{display:none}
-    .hamburger{display:block;margin-left:auto}
-    .nav-right{margin-left:0}
-    .fields{grid-template-columns:1fr 1fr}
-    .hero h1{font-size:34px}
-  }
-  @media(max-width:560px){
-    .fields,.contact-row,.trust .wrap,.dest-grid,.fcols{grid-template-columns:1fr}
-    .hero .wrap{padding:36px 20px 110px}
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c2d5e">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <title>Bus Ticket Booking Assistance | Bucket List Travel LLC</title>
+  <meta name="description" content="Get independent assistance with bus ticket reservations, routes, schedules and fares. Call Bucket List Travel LLC for booking assistance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0c2d5e;
+      --navy-2: #1a4f9c;
+      --orange: #ff7a1a;
+      --orange-dark: #e2620a;
+      --ink: #182536;
+      --muted: #657386;
+      --line: #e4eaf0;
+      --soft: #f3f6f9;
+      --white: #fff;
+      --green: #24734f;
+      --shadow: 0 18px 55px rgba(16,43,80,.12);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--white);
+      font-family: "DM Sans", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .container { width: min(1140px, calc(100% - 40px)); margin: 0 auto; }
+    .top-note { background: #f7f9fb; border-bottom: 1px solid var(--line); color: #526174; font-size: 12px; text-align: center; padding: 8px 16px; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.95); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(228,234,240,.9); }
+    .nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; min-width: max-content; }
+    .brand-mark { width: 43px; height: 43px; display: grid; place-items: center; color: white; background: var(--navy); border-radius: 13px; }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand-name { font-family: Manrope, sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -.6px; color: var(--navy); line-height: 1.15; }
+    .brand-sub { display: block; color: #7a8795; font-size: 9px; letter-spacing: 1.3px; font-weight: 700; margin-top: 4px; }
+    .nav-links { display: flex; align-items: center; gap: 29px; color: #526174; font-size: 13px; font-weight: 700; }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover { color: var(--orange-dark); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 12px; padding: 14px 20px; min-height: 50px; text-decoration: none; font: 800 14px "DM Sans", sans-serif; cursor: pointer; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--orange); color: white; box-shadow: 0 9px 22px rgba(240,120,50,.24); }
+    .btn-primary:hover { background: var(--orange-dark); }
+    .btn-outline { color: var(--navy); background: white; border: 1px solid #dce4ed; }
+    .btn svg { width: 18px; height: 18px; }
+    .hero { position: relative; overflow: hidden; color: white; background: linear-gradient(115deg, rgba(9,31,59,.96) 0%, rgba(16,43,80,.88) 48%, rgba(16,43,80,.35) 100%), url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85") center 54%/cover; }
+    .hero:after { content: ""; position: absolute; width: 520px; height: 520px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; right: -190px; top: -230px; box-shadow: 0 0 0 50px rgba(255,255,255,.025), 0 0 0 100px rgba(255,255,255,.02); }
+    .hero-inner { position: relative; z-index: 1; min-height: 590px; display: grid; grid-template-columns: 1.15fr .75fr; align-items: center; gap: 54px; padding-top: 68px; padding-bottom: 76px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid rgba(255,255,255,.25); border-radius: 99px; color: #e8f1fb; background: rgba(255,255,255,.08); text-transform: uppercase; letter-spacing: 1.1px; font-size: 10px; font-weight: 800; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #8ed2ad; }
+    h1,h2,h3 { font-family: Manrope, "DM Sans", sans-serif; line-height: 1.13; letter-spacing: -.8px; }
+    h1 { max-width: 680px; margin: 22px 0 18px; font-size: clamp(39px, 5.2vw, 64px); }
+    .hero-copy { max-width: 600px; color: #dce6f1; font-size: 17px; line-height: 1.75; margin: 0 0 27px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .hero .btn-outline { color: white; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.35); }
+    .hero-disclosure { margin-top: 22px; max-width: 590px; color: #c1cfdf; font-size: 11px; line-height: 1.6; }
+    .call-card { color: var(--ink); background: white; border: 1px solid rgba(255,255,255,.55); border-radius: 22px; padding: 27px; box-shadow: 0 24px 70px rgba(0,0,0,.23); }
+    .call-card-top { display: flex; align-items: center; gap: 11px; margin-bottom: 17px; }
+    .call-icon { width: 43px; height: 43px; display: grid; place-items: center; color: var(--orange-dark); background: #fff1e8; border-radius: 13px; }
+    .call-icon svg { width: 21px; height: 21px; }
+    .call-card h2 { margin: 0; color: var(--navy); font-size: 19px; letter-spacing: -.3px; }
+    .call-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .phone-number { display: block; margin: 12px 0 18px; color: var(--navy); text-decoration: none; font: 800 clamp(25px,3vw,32px) Manrope,sans-serif; letter-spacing: -.9px; white-space: nowrap; }
+    .call-card .btn { width: 100%; }
+    .availability { display: flex; gap: 9px; align-items: flex-start; padding: 12px; margin-top: 15px; background: #f5f7fa; border-radius: 11px; color: #657386; font-size: 11px; line-height: 1.5; }
+    .availability svg { flex: 0 0 16px; width: 16px; margin-top: 1px; color: var(--navy-2); }
+    .trust-strip { border-bottom: 1px solid var(--line); background: white; }
+    .trust-inner { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; padding: 21px 0; }
+    .trust-item { display: flex; justify-content: center; align-items: center; gap: 10px; color: #45566a; font-size: 12px; font-weight: 700; }
+    .trust-item svg { width: 19px; height: 19px; color: var(--green); }
+    section { padding: 84px 0; }
+    .section-head { max-width: 660px; margin: 0 auto 42px; text-align: center; }
+    .kicker { color: var(--orange-dark); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; }
+    h2.section-title { color: var(--navy); font-size: clamp(30px,4vw,43px); margin: 12px 0 13px; }
+    .section-lead { color: var(--muted); margin: 0; font-size: 15px; line-height: 1.75; }
+    .services { display: grid; grid-template-columns: repeat(4,1fr); gap: 17px; }
+    .service-card { padding: 25px 22px; border: 1px solid var(--line); border-radius: 17px; background: white; transition: transform .2s ease, box-shadow .2s ease; }
+    .service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .service-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px; color: var(--orange-dark); background: #fff2e9; margin-bottom: 20px; }
+    .service-icon svg { width: 23px; height: 23px; }
+    .service-card h3 { margin: 0 0 9px; color: var(--navy); font-size: 17px; letter-spacing: -.3px; }
+    .service-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .soft-section { background: var(--soft); }
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; counter-reset: step; }
+    .step { position: relative; padding: 28px; background: white; border: 1px solid var(--line); border-radius: 18px; }
+    .step-number { width: 42px; height: 42px; display: grid; place-items: center; margin-bottom: 20px; border-radius: 13px; background: var(--navy); color: white; font: 800 16px Manrope,sans-serif; }
+    .step h3 { margin: 0 0 10px; color: var(--navy); font-size: 18px; }
+    .step p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .why-grid { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 60px; }
+    .why-panel { padding: 34px; background: var(--navy); color: white; border-radius: var(--radius); }
+    .why-panel h2 { margin: 0 0 13px; font-size: 31px; }
+    .why-panel p { margin: 0; color: #d4dfeb; font-size: 14px; line-height: 1.8; }
+    .why-list { display: grid; gap: 18px; }
+    .why-row { display: flex; gap: 14px; align-items: flex-start; }
+    .check { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 50%; color: var(--green); background: #e8f5ee; }
+    .check svg { width: 15px; height: 15px; }
+    .why-row h3 { margin: 0 0 4px; color: var(--navy); font-size: 15px; letter-spacing: -.2px; }
+    .why-row p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .faq-wrap { max-width: 820px; margin: 0 auto; }
+    details { border-bottom: 1px solid var(--line); padding: 19px 0; }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; cursor: pointer; list-style: none; color: var(--navy); font: 800 15px Manrope,sans-serif; }
+    summary::-webkit-details-marker { display: none; }
+    summary:after { content: "+"; color: var(--orange-dark); font: 500 24px "DM Sans",sans-serif; }
+    details[open] summary:after { content: "−"; }
+    details p { max-width: 740px; margin: 13px 34px 0 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .cta-band { padding: 0 0 84px; }
+    .cta-box { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 38px 42px; border-radius: var(--radius); color: white; background: linear-gradient(110deg,var(--navy),#1b4778); }
+    .cta-box h2 { margin: 0 0 9px; font-size: clamp(25px,3vw,34px); }
+    .cta-box p { margin: 0; max-width: 600px; color: #d7e2ef; font-size: 13px; line-height: 1.7; }
+    .cta-box .btn { flex: 0 0 auto; }
+    footer { color: #d3deea; background: #0b203b; padding: 55px 0 25px; }
+    .footer-grid { display: grid; grid-template-columns: 1.2fr .8fr 1fr; gap: 45px; padding-bottom: 38px; }
+    footer .brand-name { color: white; }
+    footer .brand-sub { color: #9eb0c4; }
+    .footer-copy { max-width: 340px; margin: 17px 0 0; color: #aebed0; font-size: 12px; line-height: 1.8; }
+    .footer-heading { margin: 0 0 15px; color: white; font: 800 13px Manrope,sans-serif; }
+    .footer-links { display: grid; gap: 10px; }
+    .footer-links a { width: fit-content; color: #b8c7d7; text-decoration: none; font-size: 12px; }
+    .footer-links a:hover { color: white; }
+    .footer-detail { color: #b8c7d7; font-size: 12px; line-height: 1.8; }
+    .footer-disclosure { padding: 18px 0; border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); color: #b8c7d7; font-size: 11px; line-height: 1.8; }
+    .copyright { display: flex; justify-content: space-between; gap: 15px; padding-top: 20px; color: #8fa3b9; font-size: 10px; }
+    .mobile-call { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 900px) {
+      .nav-links { gap: 16px; }
+      .nav-links a:nth-child(2) { display: none; }
+      .hero-inner { grid-template-columns: 1fr .8fr; gap: 25px; }
+      .services { grid-template-columns: repeat(2,1fr); }
+      .why-grid { gap: 30px; }
+    }
+    @media (max-width: 680px) {
+      .container { width: min(100% - 32px, 540px); }
+      .top-note { font-size: 10px; }
+      .nav { min-height: 68px; }
+      .brand-name { font-size: 16px; }
+      .brand-mark { width: 39px; height: 39px; }
+      .nav-links { display: none; }
+      .nav > .btn { min-height: 42px; padding: 10px 12px; font-size: 11px; }
+      .hero-inner { display: flex; flex-direction: column; align-items: stretch; gap: 32px; min-height: auto; padding: 58px 0 44px; }
+      h1 { font-size: clamp(38px,11vw,52px); margin-top: 18px; }
+      .hero-copy { font-size: 15px; }
+      .hero-actions { display: grid; grid-template-columns: 1fr; }
+      .hero-actions .btn { width: 100%; }
+      .call-card { padding: 22px; }
+      .trust-inner { grid-template-columns: 1fr; gap: 12px; padding: 17px 0; }
+      .trust-item { justify-content: flex-start; }
+      section { padding: 64px 0; }
+      .section-head { margin-bottom: 30px; }
+      .services { gap: 11px; }
+      .service-card { padding: 19px 15px; }
+      .service-card h3 { font-size: 15px; }
+      .service-card p { font-size: 12px; }
+      .service-icon { width: 42px; height: 42px; margin-bottom: 14px; }
+      .steps { grid-template-columns: 1fr; }
+      .step { padding: 23px; }
+      .why-grid { grid-template-columns: 1fr; }
+      .why-panel { padding: 27px; }
+      .cta-band { padding-bottom: 65px; }
+      .cta-box { display: grid; padding: 28px 23px; }
+      .cta-box .btn { width: 100%; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px 20px; }
+      .footer-grid > div:first-child { grid-column: 1 / -1; }
+      .copyright { flex-direction: column; }
+      .mobile-call { position: fixed; z-index: 50; display: flex; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 12px 18px; color: white; background: var(--orange); border-radius: 15px; box-shadow: 0 12px 32px rgba(16,43,80,.28); text-decoration: none; font-size: 14px; font-weight: 800; }
+      body { padding-bottom: 82px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *:before, *:after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+    /* Logo-matched branding */
+    .brand-logo { display: block; height: 62px; width: auto; }
+    .footer-logo { display: inline-block; padding: 10px 14px; background: white; border-radius: 14px; }
+    .footer-logo img { display: block; height: 70px; width: auto; }
+    .card-logo { display: block; width: 100%; max-width: 260px; height: auto; margin: -6px auto 14px; }
+    .nav > .btn { padding: 9px 18px; }
+    .nav-call-text { display: flex; flex-direction: column; line-height: 1.15; font-size: 16px; text-align: left; }
+    .nav-call-text small { font-size: 10px; font-weight: 700; opacity: .9; text-transform: uppercase; letter-spacing: .6px; }
+    .hero { background: radial-gradient(circle at 78% 30%, rgba(255,122,26,.28), transparent 42%), linear-gradient(115deg, rgba(5,20,45,.97) 0%, rgba(12,45,94,.92) 55%, rgba(12,45,94,.55) 100%), url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85") center 54%/cover; }
+    .call-card { border: 2px solid var(--orange); box-shadow: 0 0 0 6px rgba(255,122,26,.18), 0 24px 70px rgba(0,0,0,.3); }
+    .btn-primary { box-shadow: 0 9px 22px rgba(255,122,26,.35); }
+    .cta-box { background: linear-gradient(110deg, var(--navy), var(--navy-2)); box-shadow: 0 0 0 4px rgba(255,122,26,.25); }
+    .float-call { position: fixed; z-index: 50; right: 22px; bottom: 22px; display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; color: white; background: var(--orange); border-radius: 99px; text-decoration: none; font: 800 16px Manrope, sans-serif; box-shadow: 0 0 0 0 rgba(255,122,26,.55), 0 12px 30px rgba(12,45,94,.3); animation: pulse 2.2s infinite; }
+    .float-call:hover { background: var(--orange-dark); }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 16px rgba(255,122,26,0), 0 12px 30px rgba(12,45,94,.3); } 100% { box-shadow: 0 0 0 0 rgba(255,122,26,0), 0 12px 30px rgba(12,45,94,.3); } }
+    @media (max-width: 680px) {
+      .brand-logo { height: 48px; }
+      .nav-call-text small { display: none; }
+      .nav-call-text { font-size: 13px; }
+      .float-call { display: none; }
+    }
+  </style>
 </head>
 <body>
+  <div class="top-note">Independent bus ticket booking assistance · Serving travelers in the United States</div>
 
-<!-- top bar -->
-<div class="topbar">
-  <div class="wrap">
-    <a href="#">Help</a>
-    <a href="#">Track your bus</a>
-    <a href="#">Manage booking</a>
-    <a href="#">English ▾</a>
-  </div>
-</div>
-
-<!-- header -->
-<header>
-  <div class="wrap">
-    <div class="nav">
-      <a class="brand" href="#">
-        <svg width="46" height="30" viewBox="0 0 120 70" aria-hidden="true">
-          <path fill="#ffffff" d="M2 44c6-2 14-3 22-2 3-6 9-11 17-13 10-3 20-1 27 3l10-6c2-1 4 0 4 2 0 1-1 2-2 3l-7 5c4 5 6 9 10 9 6 0 12-4 16-9 2-2 5 0 4 3-3 9-12 17-23 17-7 0-12-3-15-8-5 4-12 7-20 7-3 5-8 9-14 10-2 0-3-2-2-4 2-2 4-4 5-7-6 0-12-1-17-4-3-2-2-6 1-6z"/>
-          <circle cx="86" cy="33" r="2.4" fill="#004b8d"/>
-        </svg>
-        GREYHOUND
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#" aria-label="BusTickets Online home">
+        <img class="brand-logo" src="images/logo.png" alt="Bustickets-online.com" width="640" height="360">
       </a>
-      <nav class="menu">
-        <a href="#search">Book</a>
-        <a href="#destinations">Destinations</a>
-        <a href="#why">Why Greyhound</a>
-        <a href="#">Deals</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#services">Our Services</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#faq">FAQs</a>
       </nav>
-      <div class="nav-right">
-        <a class="btn btn-ghost" href="#">Sign in</a>
-        <a class="btn btn-amber" href="#search">Book now</a>
-        <button class="hamburger" aria-label="Menu">☰</button>
+      <a class="btn btn-primary" href="tel:+18883507406" aria-label="Call Bucket List Travel LLC at 888 350 7406">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span class="nav-call-text"><small>Call for booking help</small>(888) 350-7406</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span> Independent booking assistance</span>
+          <h1>Make Your Next Bus Trip Easier.</h1>
+          <p class="hero-copy">Need help comparing bus routes, checking schedules, or arranging a ticket? Speak with Bucket List Travel LLC for independent bus ticket booking assistance.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="tel:+18883507406">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92z"/></svg>
+              Call (888) 350-7406
+            </a>
+            <a class="btn btn-outline" href="#how-it-works">See How It Works</a>
+          </div>
+          <p class="hero-disclosure">Bustickets-online.com is operated by Bucket List Travel LLC, an independent third-party service. We are not a bus carrier and are not affiliated with, sponsored by, or endorsed by Greyhound or any other carrier.</p>
+        </div>
+
+        <aside class="call-card" aria-label="Call booking assistance">
+          <img class="card-logo" src="images/logo.png" alt="" width="640" height="360">
+          <div class="call-card-top">
+            <span class="call-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <div><h2>Talk to Our Team</h2><p>Independent booking assistance</p></div>
+          </div>
+          <p>Call to discuss your trip, available options, and applicable fares.</p>
+          <a class="phone-number" href="tel:+18883507406">(888) 350-7406</a>
+          <a class="btn btn-primary" href="tel:+18883507406">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call for Booking Help
+          </a>
+          <div class="availability">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <span>Call availability and operating hours have not yet been published. Please call to check current availability. We do not advertise 24/7 service.</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="trust-strip">
+      <div class="container trust-inner">
+        <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg> Independent booking assistance</div>
+        <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg> Routes, schedules & fare guidance</div>
+        <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><path d="m7 7 10 10m0-10L7 17"/></svg> Fees explained before purchase</div>
       </div>
     </div>
-  </div>
-</header>
 
-<!-- hero + search -->
-<section class="hero" id="search">
-  <div class="wrap">
-    <h1>Go anywhere. Save more.</h1>
-    <p class="sub">Book bus tickets to 2,300+ destinations. Comfortable seats, free Wi-Fi, and fares that fit your budget.</p>
-
-    <form class="search" id="bookingForm" action="https://api.web3forms.com/submit" method="POST">
-      <input type="hidden" name="access_key" value="08b737cf-ed23-4091-8eae-516fdca71731">
-      <input type="hidden" name="subject" value="New Greyhound booking enquiry">
-      <input type="hidden" name="from_name" value="Greyhound Landing Page">
-      <!-- honeypot -->
-      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-
-      <div class="trip-type" id="tripType">
-        <label class="active"><input type="radio" name="trip_type" value="Round trip" checked> Round trip</label>
-        <label><input type="radio" name="trip_type" value="One way"> One way</label>
-      </div>
-
-      <div class="fields">
-        <div class="field">
-          <label for="from">From</label>
-          <input id="from" name="from" placeholder="Leaving from" required>
-          <button class="swap" type="button" id="swapBtn" title="Swap" aria-label="Swap origin and destination">⇄</button>
+    <section id="services">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">How we can help</span>
+          <h2 class="section-title">Support for Your Bus Travel Plans</h2>
+          <p class="section-lead">Talk through your travel needs with our independent assistance team. The options available depend on the carrier, route, and booking conditions.</p>
         </div>
-        <div class="field">
-          <label for="to">To</label>
-          <input id="to" name="to" placeholder="Going to" required>
-        </div>
-        <div class="field">
-          <label for="depart">Depart</label>
-          <input id="depart" name="depart" type="date" required>
-        </div>
-        <div class="field" id="returnField">
-          <label for="return">Return</label>
-          <input id="return" name="return_date" type="date">
-        </div>
-        <div class="field">
-          <label for="passengers">Passengers</label>
-          <select id="passengers" name="passengers">
-            <option>1 Adult</option>
-            <option>2 Adults</option>
-            <option>3 Adults</option>
-            <option>4 Adults</option>
-            <option>Family (2+2)</option>
-          </select>
+        <div class="services">
+          <article class="service-card">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+            <h3>Ticket Reservations</h3>
+            <p>Get assistance with eligible bus ticket reservations and understand the steps required to complete a booking.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h4a4 4 0 0 0 4-4V10"/></svg></div>
+            <h3>Route Information</h3>
+            <p>Ask about route options, connections, and travel details relevant to your planned journey.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>Travel Schedules</h3>
+            <p>Get help checking available departure times and schedule information for eligible journeys.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <h3>Fare Information</h3>
+            <p>Review applicable ticket prices, taxes, and any separate service fees before you authorize a purchase.</p>
+          </article>
         </div>
       </div>
+    </section>
 
-      <div class="contact-row">
-        <div class="field">
-          <label for="name">Your name</label>
-          <input id="name" name="name" placeholder="Full name" required>
+    <section class="soft-section" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">A clear process</span>
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-lead">We want you to understand your options and the total cost before deciding whether to proceed.</p>
         </div>
-        <div class="field">
-          <label for="email">Email</label>
-          <input id="email" name="email" type="email" placeholder="you@email.com" required>
+        <div class="steps">
+          <article class="step">
+            <div class="step-number">01</div>
+            <h3>Tell Us About Your Trip</h3>
+            <p>Call our team and share your origin, destination, travel date, and any preferences you may have.</p>
+          </article>
+          <article class="step">
+            <div class="step-number">02</div>
+            <h3>Review Available Options</h3>
+            <p>Discuss the route, schedule, ticket price, carrier conditions, and any applicable service fee.</p>
+          </article>
+          <article class="step">
+            <div class="step-number">03</div>
+            <h3>Decide Whether to Book</h3>
+            <p>Proceed only after reviewing the details and authorizing the total amount. A booking is complete only when confirmation is issued.</p>
+          </article>
         </div>
       </div>
+    </section>
 
-      <!-- web3forms needs a message; we build it + keep a notes box -->
-      <textarea name="message" id="message" style="display:none"></textarea>
-      <div class="contact-row" style="grid-template-columns:3fr 1fr">
-        <div class="field">
-          <label for="notes">Notes (optional)</label>
-          <input id="notes" name="notes" placeholder="Seat preference, luggage, etc.">
+    <section>
+      <div class="container why-grid">
+        <div class="why-panel">
+          <span class="kicker" style="color:#ffb17f">Our approach</span>
+          <h2>Clear Information. Informed Decisions.</h2>
+          <p>Bucket List Travel LLC provides independent booking assistance. We aim to explain the available options, relevant conditions, and total charges so you can decide what works for your trip.</p>
         </div>
-        <button class="btn-find" type="submit">Find tickets</button>
-      </div>
-    </form>
-  </div>
-</section>
-
-<!-- trust strip -->
-<section class="trust" id="why">
-  <div class="wrap">
-    <div class="card">
-      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7l-9-5z"/></svg>
-      <h3>Travel with confidence</h3>
-      <p>Trusted intercity travel with safety-first drivers and well-maintained coaches.</p>
-    </div>
-    <div class="card">
-      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16M6 11V7a6 6 0 0 1 12 0v4M5 11h14v7H5z"/></svg>
-      <h3>Free Wi-Fi & power</h3>
-      <p>Stay connected the whole way with onboard Wi-Fi and power outlets at every seat.</p>
-    </div>
-    <div class="card">
-      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      <h3>Low fares, no surprises</h3>
-      <p>Transparent pricing. The price you see is the price you pay — no hidden fees.</p>
-    </div>
-    <div class="card">
-      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      <h3>2,300+ destinations</h3>
-      <p>One of the largest networks — reach cities and small towns across the country.</p>
-    </div>
-  </div>
-</section>
-
-<!-- destinations -->
-<section class="section wrap" id="destinations">
-  <h2>Popular destinations</h2>
-  <p class="lead">Top routes travellers are booking right now.</p>
-  <div class="dest-grid" id="destGrid"></div>
-</section>
-
-<!-- promo -->
-<section class="promo">
-  <div class="wrap">
-    <div>
-      <h2>Download the Greyhound app</h2>
-      <p>Book, track and manage your trips on the go. Get exclusive app-only deals and your tickets in one tap.</p>
-    </div>
-    <div style="display:flex;gap:12px">
-      <a class="btn btn-amber" href="#">App Store</a>
-      <a class="btn btn-ghost" href="#">Google Play</a>
-    </div>
-  </div>
-</section>
-
-<!-- footer -->
-<footer>
-  <div class="wrap">
-    <div class="fcols">
-      <div>
-        <div class="brand" style="margin-bottom:12px">
-          <svg width="40" height="26" viewBox="0 0 120 70" aria-hidden="true"><path fill="#ffffff" d="M2 44c6-2 14-3 22-2 3-6 9-11 17-13 10-3 20-1 27 3l10-6c2-1 4 0 4 2 0 1-1 2-2 3l-7 5c4 5 6 9 10 9 6 0 12-4 16-9 2-2 5 0 4 3-3 9-12 17-23 17-7 0-12-3-15-8-5 4-12 7-20 7-3 5-8 9-14 10-2 0-3-2-2-4 2-2 4-4 5-7-6 0-12-1-17-4-3-2-2-6 1-6z"/></svg>
-          GREYHOUND
+        <div class="why-list">
+          <div class="why-row">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <div><h3>Independent Service</h3><p>We clearly identify ourselves as a third-party assistance provider, not as a bus carrier.</p></div>
+          </div>
+          <div class="why-row">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <div><h3>Upfront Cost Explanation</h3><p>Any applicable service fee and the total amount due should be disclosed before you authorize a purchase.</p></div>
+          </div>
+          <div class="why-row">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <div><h3>Booking Details Reviewed</h3><p>Review itinerary details and applicable carrier rules before completing a reservation.</p></div>
+          </div>
+          <div class="why-row">
+            <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg></span>
+            <div><h3>No Unverified Promises</h3><p>Availability, fares, and booking eligibility are subject to carrier inventory and conditions at the time of booking.</p></div>
+          </div>
         </div>
-        <p style="color:#8ea0b4;max-width:280px">Go anywhere with affordable intercity bus travel across the country.</p>
       </div>
-      <div><h4>Company</h4><ul><li><a href="#">About us</a></li><li><a href="#">Careers</a></li><li><a href="#">Newsroom</a></li><li><a href="#">Sustainability</a></li></ul></div>
-      <div><h4>Support</h4><ul><li><a href="#">Help center</a></li><li><a href="#">Track your bus</a></li><li><a href="#">Manage booking</a></li><li><a href="#">Refunds</a></li></ul></div>
-      <div><h4>Travel</h4><ul><li><a href="#">Destinations</a></li><li><a href="#">Deals</a></li><li><a href="#">Bus stations</a></li><li><a href="#">Gift cards</a></li></ul></div>
+    </section>
+
+    <section class="soft-section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Good to know</span>
+          <h2 class="section-title">Frequently Asked Questions</h2>
+          <p class="section-lead">Some quick answers about our independent booking assistance service.</p>
+        </div>
+        <div class="faq-wrap">
+          <details>
+            <summary>Are you the official Greyhound website or customer service?</summary>
+            <p>No. Bustickets-online.com is operated by Bucket List Travel LLC, an independent third-party service. We are not Greyhound or any other bus carrier and are not affiliated with, sponsored by, or endorsed by them.</p>
+          </details>
+          <details>
+            <summary>Can you help me book a bus ticket?</summary>
+            <p>Our team can assist with eligible ticket reservations where booking services and inventory are available. A reservation is not confirmed until the booking process is completed and confirmation is issued.</p>
+          </details>
+          <details>
+            <summary>Can I ask about routes, schedules, and fares?</summary>
+            <p>Yes. You can call to discuss route options, available schedules, and applicable ticket prices. Information is subject to change and must be confirmed at the time of booking.</p>
+          </details>
+          <details>
+            <summary>Are there additional service fees?</summary>
+            <p>A separate service fee may apply. Any applicable fee, along with the total amount due, should be explained to you before you authorize a purchase.</p>
+          </details>
+          <details>
+            <summary>When is my ticket confirmed?</summary>
+            <p>Your ticket is confirmed only after the required booking and payment steps are completed and a booking confirmation is provided. Calling or discussing options does not itself create a reservation.</p>
+          </details>
+          <details>
+            <summary>What are your customer service hours?</summary>
+            <p>Our operating hours have not yet been published. Please call (888) 350-7406 to check current availability. We do not currently advertise 24/7 service.</p>
+          </details>
+          <details>
+            <summary>What if I need to change or cancel a ticket?</summary>
+            <p>Changes, cancellations, and refunds depend on the ticket terms and the applicable carrier's policies. Ask our team to explain any available options and possible charges before proceeding.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <div class="cta-band">
+      <div class="container">
+        <div class="cta-box">
+          <div>
+            <h2>Have a Trip in Mind?</h2>
+            <p>Call Bucket List Travel LLC to discuss independent bus ticket booking assistance, routes, schedules, and applicable fares.</p>
+          </div>
+          <a class="btn btn-primary" href="tel:+18883507406">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call (888) 350-7406
+          </a>
+        </div>
+      </div>
     </div>
-    <div class="fbottom">
-      <span>© 2026 Greyhound-style demo page · Built for testing</span>
-      <span>Privacy · Terms · Cookies</span>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#" aria-label="BusTickets Online home">
+            <span class="footer-logo"><img src="images/logo.png" alt="Bustickets-online.com" width="640" height="360" loading="lazy"></span>
+          </a>
+          <p class="footer-copy">Independent bus ticket booking assistance operated by Bucket List Travel LLC for travelers in the United States.</p>
+        </div>
+        <div>
+          <h3 class="footer-heading">Explore</h3>
+          <div class="footer-links">
+            <a href="#services">Our Services</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#faq">Frequently Asked Questions</a>
+            <a href="tel:+18883507406">Call Our Team</a>
+          </div>
+        </div>
+        <div>
+          <h3 class="footer-heading">Business & Contact</h3>
+          <div class="footer-detail">
+            <strong>Bucket List Travel LLC</strong><br>
+            Phone: <a href="tel:+18883507406">(888) 350-7406</a><br>
+            Website: Bustickets-online.com<br>
+            Operating hours: To be announced
+          </div>
+        </div>
+      </div>
+      <div class="footer-disclosure">
+        <strong>Independent service disclosure:</strong> Bustickets-online.com is operated by Bucket List Travel LLC and provides independent third-party bus ticket booking assistance. We are not a bus carrier and are not affiliated with, sponsored by, or endorsed by Greyhound or any other bus carrier. Carrier names, where referenced by customers or in service discussions, identify the carrier whose travel options may be requested. Ticket availability, schedules, fares, rules, and refunds are controlled by the applicable carrier and may change. Any separate service fee will be disclosed before a purchase is authorized.
+      </div>
+      <div class="copyright">
+        <span>© <span id="year">2026</span> Bucket List Travel LLC. All rights reserved.</span>
+        <span>BusTickets-online.com · Independent booking assistance</span>
+      </div>
     </div>
-  </div>
-</footer>
+  </footer>
 
-<div id="toast"></div>
-
-<script>
-  // trip type toggle
-  const tripType = document.getElementById('tripType');
-  const returnField = document.getElementById('returnField');
-  const returnInput = document.getElementById('return');
-  tripType.addEventListener('change', function(e){
-    [...tripType.querySelectorAll('label')].forEach(l=>l.classList.remove('active'));
-    e.target.closest('label').classList.add('active');
-    const oneWay = e.target.value === 'One way';
-    returnField.style.visibility = oneWay ? 'hidden' : 'visible';
-    if(oneWay){ returnInput.value=''; }
-  });
-
-  // swap from/to
-  document.getElementById('swapBtn').addEventListener('click', function(){
-    const f=document.getElementById('from'), t=document.getElementById('to');
-    const tmp=f.value; f.value=t.value; t.value=tmp;
-  });
-
-  // default dates
-  (function(){
-    const d=new Date(); d.setDate(d.getDate()+1);
-    const r=new Date(); r.setDate(r.getDate()+4);
-    const fmt=x=>x.toISOString().slice(0,10);
-    document.getElementById('depart').value=fmt(d);
-    document.getElementById('return').value=fmt(r);
-  })();
-
-  // popular destinations (real photos, graceful fallback)
-  const DEST=[
-    {city:'New York',state:'NY',price:19,hrs:'4h 30m',rating:4.7,img:'1496442226666-8d4d0e62e6e9'},
-    {city:'Chicago',state:'IL',price:25,hrs:'6h 10m',rating:4.6,img:'1494522855154-9297ac14b55f'},
-    {city:'Los Angeles',state:'CA',price:29,hrs:'7h 45m',rating:4.8,img:'1515896769750-31548aa180ed'},
-    {city:'Denver',state:'CO',price:15,hrs:'5h 20m',rating:4.5,img:'1546156929-a4c0ac411f47'},
-    {city:'Atlanta',state:'GA',price:22,hrs:'5h 55m',rating:4.6,img:'1575917649705-5b59aaa12e6b'},
-    {city:'Miami',state:'FL',price:18,hrs:'8h 05m',rating:4.7,img:'1535498730771-e735b998cd64'}
-  ];
-  const star='<svg viewBox="0 0 24 24" fill="#ffd100"><path d="M12 2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 20.9 7.1 14l-5-4.8 6.9-.9z"/></svg>';
-  const arrow='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  document.getElementById('destGrid').innerHTML=DEST.map(d=>`
-    <div class="dest" data-city="${d.city}">
-      <div class="photo">
-        <span class="badge">${star}${d.rating}</span>
-        <img src="https://images.unsplash.com/photo-${d.img}?w=640&q=80&auto=format&fit=crop"
-             alt="${d.city}" loading="lazy"
-             onerror="this.style.display='none'">
-        <div class="name"><h3>${d.city}</h3><small>${d.state} · ${d.hrs} by bus</small></div>
-      </div>
-      <div class="meta">
-        <span class="price">from <b>$${d.price}</b></span>
-        <span class="go">Book now ${arrow}</span>
-      </div>
-    </div>`).join('');
-  // clicking a card prefills the search "To" field
-  document.getElementById('destGrid').addEventListener('click',e=>{
-    const card=e.target.closest('.dest'); if(!card)return;
-    document.getElementById('to').value=card.dataset.city;
-    document.getElementById('search').scrollIntoView({behavior:'smooth'});
-    document.getElementById('from').focus();
-  });
-
-  const toast=document.getElementById('toast');
-  function showToast(msg,isErr){
-    toast.textContent=msg; toast.classList.toggle('err',!!isErr); toast.classList.add('show');
-    setTimeout(()=>toast.classList.remove('show'),4200);
-  }
-
-  const form=document.getElementById('bookingForm');
-  form.addEventListener('submit', async function(e){
-    e.preventDefault();
-
-    // build a readable message so the email is useful
-    const g=n=>(form.elements[n]?.value||'').trim();
-    document.getElementById('message').value =
-      `New booking enquiry\n`+
-      `-----------------------------\n`+
-      `Trip type : ${g('trip_type')}\n`+
-      `From      : ${g('from')}\n`+
-      `To        : ${g('to')}\n`+
-      `Depart    : ${g('depart')}\n`+
-      `Return    : ${g('return_date')||'-'}\n`+
-      `Passengers: ${g('passengers')}\n`+
-      `Name      : ${g('name')}\n`+
-      `Email     : ${g('email')}\n`+
-      `Notes     : ${g('notes')||'-'}`;
-
-    const btn=form.querySelector('.btn-find');
-    const old=btn.textContent; btn.textContent='Sending…'; btn.disabled=true;
-
-    try{
-      const res=await fetch(form.action,{
-        method:'POST',
-        headers:{'Accept':'application/json'},
-        body:new FormData(form)
-      });
-      const data=await res.json();
-      if(data.success){
-        showToast('✓ Booking enquiry sent to your email!');
-        form.reset();
-        // restore trip type default
-        [...tripType.querySelectorAll('label')].forEach((l,i)=>l.classList.toggle('active',i===0));
-        returnField.style.visibility='visible';
-      }else{
-        showToast(data.message||'Something went wrong. Try again.',true);
-      }
-    }catch(err){
-      showToast('Network error. Please try again.',true);
-    }finally{
-      btn.textContent=old; btn.disabled=false;
-    }
-  });
-</script>
+  <a class="float-call" href="tel:+18883507406" aria-label="Call Bucket List Travel LLC at 888 350 7406">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92z"/></svg>
+    <span>(888) 350-7406</span>
+  </a>
+  <a class="mobile-call" href="tel:+18883507406" aria-label="Call Bucket List Travel LLC at 888 350 7406">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92z"/></svg>
+    Call (888) 350-7406
+  </a>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
